@@ -183,4 +183,11 @@
     <string name="report_empty">Không có phát sinh trong tháng.</string>
     <string name="export_saved">Đã lưu báo cáo.</string>
     <string name="export_failed">Không thể lưu báo cáo. Vui lòng thử lại.</string>
+    <string name="report_student_id">Mã số sinh viên (MSSV)</string>
+    <string name="report_school">Trường / Khoa</string>
+    <string name="report_contract_no">Số hợp đồng / Khế ước vay</string>
+    <string name="share_pdf">Chia sẻ PDF</string>
+    <string name="share_chooser">Chia sẻ báo cáo giải trình</string>
+    <string name="missing_receipts_warning">Còn %1$d khoản chi vốn vay trong tháng chưa đính kèm chứng từ.</string>
+    <string name="all_receipts_complete">Tất cả khoản chi vốn vay trong tháng đều đã có chứng từ.</string>
 </resources>

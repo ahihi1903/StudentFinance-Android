@@ -27,19 +27,96 @@
                     android:layout_height="wrap_content"
                     android:minHeight="@dimen/touch"
                     android:contentDescription="@string/choose_loan" />
-                <EditText android:id="@+id/author" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:singleLine="true"
-                    android:inputType="textPersonName" android:hint="@string/report_author" />
-                <EditText android:id="@+id/lender" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:singleLine="true"
-                    android:inputType="textCapWords" android:hint="@string/report_lender" />
-                <TextView android:id="@+id/disclosure" style="@style/SF.Caption" />
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                    <Button android:id="@+id/exportPdf" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:text="@string/export_pdf" />
-                    <Button android:id="@+id/exportCsv" android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:text="@string/export_csv" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small"
+                    android:hint="@string/report_author">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/author"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:inputType="textPersonName" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small"
+                    android:hint="@string/report_student_id">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/studentId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:inputType="textCapCharacters" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small"
+                    android:hint="@string/report_school">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/school"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:inputType="textCapWords" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small"
+                    android:hint="@string/report_lender">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/lender"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:inputType="textCapWords" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small"
+                    android:hint="@string/report_contract_no">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/contractNo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:inputType="textCapCharacters" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <TextView
+                    android:id="@+id/disclosure"
+                    style="@style/SF.Caption"
+                    android:layout_marginTop="@dimen/small" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/small">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/exportPdf"
+                        style="@style/SF.Button"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="@dimen/small"
+                        android:text="@string/export_pdf" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/exportCsv"
+                        style="@style/SF.Button"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/export_csv" />
                 </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sharePdf"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch"
+                    android:layout_marginBottom="@dimen/small"
+                    android:text="@string/share_pdf" />
                 <TextView style="@style/SF.Title" android:text="@string/report_summary" />
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -58,6 +135,11 @@
                 <TextView
                     style="@style/SF.Title"
                     android:text="@string/report_lines" />
+                <TextView
+                    android:id="@+id/receiptAudit"
+                    style="@style/SF.Caption"
+                    android:visibility="gone"
+                    android:paddingBottom="@dimen/small" />
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

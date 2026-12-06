@@ -27,9 +27,18 @@ enum class Funding { PERSONAL, LOAN }
 class FinanceRepository(private val db: FinanceDatabase) {
     private val dao = db.dao()
 
-    fun saveReportHeader(id: String, author: String, lender: String) {
+    fun saveReportHeader(
+        id: String,
+        author: String,
+        lender: String,
+        studentId: String = "",
+        school: String = "",
+        contractNo: String = ""
+    ) {
         require(author.isNotBlank() && lender.isNotBlank()) { "Nhập người lập và đơn vị cho vay." }
-        dao.saveHeader(Db.ReportHeader(id, author.trim(), lender.trim()))
+        dao.saveHeader(
+            Db.ReportHeader(id, author.trim(), lender.trim(), studentId.trim(), school.trim(), contractNo.trim())
+        )
     }
 
     fun report(id: String, month: Int): MonthlyReport = db.runInTransaction(Callable {
@@ -48,13 +57,19 @@ class FinanceRepository(private val db: FinanceDatabase) {
         val figures = loanFigures(draws, expenses, month)
         val names = draws.associate { it.id to it.name }
         val lines = draws.filter { it.day / 100 == month }.map {
-            ReportLine(it.id, it.day, false, it.name, "", "", it.amount, emptyList())
+            ReportLine(it.id, it.day, false, it.name, "", "", it.amount, emptyList(), emptyList())
         } + figures.entries.map {
-            ReportLine(it.id, it.day, true, names.getValue(it.sourceId!!), it.category, it.note, it.amount,
-                it.receipts.map { receipt -> receipt.displayName })
+            ReportLine(
+                it.id, it.day, true, names.getValue(it.sourceId!!), it.category, it.note, it.amount,
+                it.receipts.map { receipt -> receipt.displayName },
+                it.receipts.map { receipt -> ReportReceipt(receipt.id, receipt.displayName, receipt.uri, receipt.mimeType) }
+            )
         }
-        MonthlyReport(id, loan.name, month, header?.author.orEmpty(), header?.lender.orEmpty(), figures,
-            lines.sortedWith(compareBy({ it.day }, { it.expense }, { it.id })))
+        MonthlyReport(
+            id, loan.name, month, header?.author.orEmpty(), header?.lender.orEmpty(), figures,
+            lines.sortedWith(compareBy({ it.day }, { it.expense }, { it.id })),
+            header?.studentId.orEmpty(), header?.school.orEmpty(), header?.contractNo.orEmpty()
+        )
     })
 
 

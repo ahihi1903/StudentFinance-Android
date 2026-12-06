@@ -26,8 +26,9 @@ class DemoData(private val today: Calendar = Calendar.getInstance()) : RoomDatab
         fun insert(sql: String, vararg args: Any?) = db.execSQL(sql, args)
 
         insert("INSERT INTO loans(id,name,limitVnd) VALUES (?,?,?)", "demo-study", "Vay học tập", 5_000_000)
-        insert("INSERT INTO report_headers(loanId,author,lender) VALUES (?,?,?)",
-            "demo-study", "Nguyễn Minh Anh (mẫu)", "Quỹ hỗ trợ sinh viên (mẫu)")
+        insert("INSERT INTO report_headers(loanId,author,lender,studentId,school,contractNo) VALUES (?,?,?,?,?,?)",
+            "demo-study", "Nguyễn Minh Anh (mẫu)", "Quỹ hỗ trợ sinh viên (mẫu)",
+            "SV2026001", "Đại học Công nghệ", "HDV-2026-01")
         val drawSql = "INSERT INTO disbursements(id,loanId,name,day,amount) VALUES (?,'demo-study',?,?,?)"
         insert(drawSql, "demo-first", "Đợt nhập học", previousMonth * 100 + 5, 2_000_000)
         insert(drawSql, "demo-second", "Đợt bổ sung", day(1), 700_000)

@@ -20,16 +20,45 @@ fun loanFigures(draws: List<Draw>, uses: List<Entry>, month: Int): LoanReport {
     return LoanReport(opening, received, spent, opening + received - spent,
         draws.map { it.amount }.total() - uses.map { it.amount }.total(), rows)
 }
+data class ReportReceipt(val id: String, val displayName: String, val uri: String, val mimeType: String) {
+    val isImage get() = !mimeType.contains("svg", ignoreCase = true) && (
+        mimeType.startsWith("image/", ignoreCase = true) ||
+            displayName.substringAfterLast('.', "").lowercase(Locale.ROOT) in setOf("jpg", "jpeg", "png", "webp", "bmp", "gif", "heic", "heif")
+    )
+}
 data class ReportLine(val id: String, val day: Int, val expense: Boolean, val draw: String, val category: String,
-                      val note: String, val amount: Long, val receipts: List<String>) {
+                      val note: String, val amount: Long, val receipts: List<String>,
+                      val attachments: List<ReportReceipt> = emptyList()) {
     val kind get() = if (expense) "Chi vốn vay" else "Giải ngân"
     val date get() = String.format(Locale.ROOT, "%02d/%02d/%04d", day % 100, day / 100 % 100, day / 10000)
 }
 data class MonthlyReport(val loanId: String, val loan: String, val month: Int, val author: String, val lender: String,
-                         val figures: LoanReport, val lines: List<ReportLine>) {
+                         val figures: LoanReport, val lines: List<ReportLine>,
+                         val studentId: String = "", val school: String = "", val contractNo: String = "") {
     val period get() = String.format(Locale.ROOT, "%02d/%04d", month % 100, month / 100)
     val totals get() = listOf("Số dư đầu kỳ" to figures.opening, "Giải ngân trong kỳ" to figures.received,
         "Chi vốn vay trong kỳ" to figures.spent, "Số dư cuối kỳ" to figures.closing)
+    val categoryTotals: List<Pair<String, BigInteger>> get() = lines
+        .filter { it.expense }
+        .groupBy { it.category }
+        .mapValues { (_, rows) -> rows.map { it.amount }.total() }
+        .entries
+        .sortedByDescending { it.value }
+        .map { it.key to it.value }
+    val missingReceiptCount: Int get() = lines.count { it.expense && it.receipts.isEmpty() }
+    val receiptCodes: Map<String, String> get() {
+        val map = LinkedHashMap<String, String>()
+        var index = 0
+        lines.forEach { line ->
+            line.attachments.forEach { att ->
+                if (!map.containsKey(att.id)) {
+                    index += 1
+                    map[att.id] = String.format(Locale.ROOT, "CT-%02d", index)
+                }
+            }
+        }
+        return map
+    }
     fun requireHeader() = require(author.isNotBlank() && lender.isNotBlank()) { "Nhập người lập và đơn vị cho vay." }
 }
 fun vnd(value: Number): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN")).format(value) + " đ"
