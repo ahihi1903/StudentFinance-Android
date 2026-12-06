@@ -121,6 +121,25 @@ class FinanceRepositoryTest {
         assertTrue(db.dao().receipts().isEmpty())
     }
 
+    @Test fun addsAndRemovesMultipleReceiptsAtomically() {
+        loan(); draw()
+        repo.saveEntry(
+            entry(), false,
+            listOf(
+                Db.Receipt("r1", "t", "file:///tmp/1.jpg", "Hoa-don-1.jpg", "image/jpeg"),
+                Db.Receipt("r2", "t", "file:///tmp/2.pdf", "Bien-lai-2.pdf", "application/pdf")
+            )
+        )
+        assertEquals(listOf("r1", "r2"), repo.read().entries.single().receipts.map { it.id })
+        repo.saveEntry(
+            entry(amount = 80), true,
+            newReceipts = listOf(Db.Receipt("r3", "t", "file:///tmp/3.jpg", "Hoa-don-3.jpg", "image/jpeg")),
+            removedReceiptIds = listOf("r1")
+        )
+        assertEquals(listOf("r2", "r3"), repo.read().entries.single().receipts.map { it.id })
+        assertEquals(80L, repo.read().entries.single().amount)
+    }
+
     @Test fun enforcesParentLimitsAndDeleteRestrictions() {
         loan(); draw()
         invalid { repo.saveLoan(Db.Loan("loan","A",299),true) }

@@ -15,6 +15,28 @@
             android:id="@+id/create"
             style="@style/SF.Button"
             android:text="@string/new_entry" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="@dimen/gap"
+            android:layout_marginBottom="@dimen/gap">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filterAll"
+                style="@style/SF.Filter"
+                android:layout_marginEnd="@dimen/small"
+                android:text="@string/filter_all" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filterIncome"
+                style="@style/SF.Filter"
+                android:layout_marginHorizontal="3dp"
+                android:text="@string/filter_income" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/filterExpense"
+                style="@style/SF.Filter"
+                android:layout_marginStart="@dimen/small"
+                android:text="@string/filter_expense" />
+        </LinearLayout>
         <com.google.android.material.card.MaterialCardView
             style="@style/SF.Card">
             <LinearLayout

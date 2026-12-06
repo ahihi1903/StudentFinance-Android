@@ -45,6 +45,9 @@
         name="empty_chart">Chưa có khoản chi trong tháng</string>
     <string
         name="empty_ledger">Chưa có giao dịch</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_income">Thu nhập</string>
+    <string name="filter_expense">Chi tiêu</string>
     <string
         name="empty_loans">Chưa có khoản vay</string>
     <string
@@ -163,6 +166,15 @@
     <string name="net_month">Chênh lệch tháng</string>
     <string name="choose_receipt">Chọn chứng từ (ảnh hoặc PDF)</string>
     <string name="receipt_error">Không đọc được thông tin chứng từ.</string>
+    <string name="receipts_section">Chứng từ hóa đơn</string>
+    <string name="no_receipt">Chưa đính kèm chứng từ</string>
+    <string name="choose_receipt_short">Chọn ảnh / PDF</string>
+    <string name="capture_receipt">Chụp ảnh</string>
+    <string name="view_receipt">Xem</string>
+    <string name="close">Đóng</string>
+    <string name="receipt_open_error">Không thể mở tệp chứng từ này.</string>
+    <string name="receipt_expired_error">Tệp cũ đã hết quyền truy cập. Hãy xóa và đính kèm lại.</string>
+    <string name="camera_unavailable">Thiết bị không hỗ trợ mở máy ảnh.</string>
     <string name="report_author">Họ tên người lập</string>
     <string name="report_lender">Đơn vị cho vay</string>
     <string name="export_pdf">Xuất PDF</string>

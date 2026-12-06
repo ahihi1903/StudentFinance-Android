@@ -100,7 +100,12 @@ class FinanceRepository(private val db: FinanceDatabase) {
         if (edit) changed(dao.update(row)) else dao.insert(row)
     }
 
-    fun saveEntry(row: Db.Transaction, edit: Boolean, newReceipts: List<Db.Receipt> = emptyList()) = db.runInTransaction {
+    fun saveEntry(
+        row: Db.Transaction,
+        edit: Boolean,
+        newReceipts: List<Db.Receipt> = emptyList(),
+        removedReceiptIds: List<String> = emptyList()
+    ) = db.runInTransaction {
         require(row.id.isNotBlank()) { "Thiếu mã giao dịch." }
         positive(row.amount)
         validDay(row.day)
@@ -116,6 +121,9 @@ class FinanceRepository(private val db: FinanceDatabase) {
             else -> throw IllegalArgumentException("Chọn nguồn tiền cho giao dịch.")
         }
         if (edit) changed(dao.update(row)) else dao.insert(row)
+        removedReceiptIds.forEach { receiptId ->
+            dao.deleteReceipt(receiptId)
+        }
         newReceipts.forEach { receipt ->
             require(receipt.transactionId == row.id && receipt.uri.isNotBlank() && receipt.displayName.isNotBlank()) {
                 "Thông tin chứng từ không hợp lệ."
