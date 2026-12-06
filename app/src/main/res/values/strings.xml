@@ -125,6 +125,8 @@
         name="loan_limit">Hạn mức · %1$s</string>
     <string
         name="no_draw">Chưa có đợt giải ngân</string>
+    <string name="loan_disbursed_progress">Đã giải ngân · %1$s / %2$s (%3$d%%)</string>
+    <string name="draw_remaining">Số dư còn lại · %1$s</string>
     <string
         name="opening">Tồn đầu kỳ</string>
     <string
