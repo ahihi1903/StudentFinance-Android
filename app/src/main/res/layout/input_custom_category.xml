@@ -1,0 +1,15 @@
+<com.google.android.material.textfield.TextInputLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/customCategoryField"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/small"
+    android:hint="@string/custom_category"
+    android:visibility="gone">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/customCategory"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textCapSentences"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout>

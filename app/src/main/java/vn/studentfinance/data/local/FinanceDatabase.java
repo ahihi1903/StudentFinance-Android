@@ -13,18 +13,14 @@ public abstract class FinanceDatabase extends RoomDatabase {
     private static volatile FinanceDatabase instance;
 
     public static FinanceDatabase open(Context context) {
-        return open(context, null);
-    }
-
-    public static FinanceDatabase open(Context context, @Nullable Callback initialData) {
         synchronized (FinanceDatabase.class) {
             if (instance == null) {
-                Builder<FinanceDatabase> builder = Room.databaseBuilder(context.getApplicationContext(),
+                instance = Room.databaseBuilder(context.getApplicationContext(),
                         FinanceDatabase.class, "student-finance.db")
                         .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
-                        .addCallback(SEED);
-                if (initialData != null) builder.addCallback(initialData);
-                instance = builder.build();
+                        .addCallback(SEED)
+                        .addCallback(new SampleData())
+                        .build();
             }
             return instance;
         }

@@ -311,6 +311,9 @@ class EditorDialog : DialogFragment() {
         field(R.id.amount).setText(draft?.getString("amount") ?: amount?.toString().orEmpty())
         day = draft?.getInt("day") ?: entry?.day ?: draw?.day ?: if (type == RecordType.BUDGET)
             (budget?.month ?: args.getInt("month")) * 100 + 1 else day
+        if (type == RecordType.ENTRY || type == RecordType.BUDGET) {
+            field(R.id.customCategory).setText(draft?.getString("customCategory").orEmpty())
+        }
 
         if (type == RecordType.ENTRY) {
             savedReceipts = entry?.receipts.orEmpty()
@@ -341,7 +344,11 @@ class EditorDialog : DialogFragment() {
                 override fun onNothingSelected(parent: AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: AdapterView<*>?, item: View?, pos: Int, rowId: Long) {
                     val selected = key(R.id.kind)
-                    if (selected != lastKind) { lastKind = selected; choices(selected == "income", null, null) }
+                    if (selected != lastKind) {
+                        lastKind = selected
+                        field(R.id.customCategory).text.clear()
+                        choices(selected == "income", null, null)
+                    }
                 }
             }
         } else {
@@ -378,6 +385,21 @@ class EditorDialog : DialogFragment() {
         val rowId = id
         val editing = edit
         val whenDay = day
+        val usesCategory = type == RecordType.ENTRY || type == RecordType.BUDGET
+        val categoryId = if (usesCategory) key(R.id.category) else ""
+        val customCategory = if (isOtherCategory(categoryId)) {
+            val input = field(R.id.customCategory)
+            val name = input.text.toString().trim()
+            val placeholder = spinner(R.id.category).selectedItem.toString()
+            val layout = form.findViewById<TextInputLayout>(R.id.customCategoryField)
+            if (name.isBlank() || name.equals(placeholder, ignoreCase = true)) {
+                layout.error = getString(R.string.custom_category_required)
+                input.requestFocus()
+                return
+            }
+            layout.error = null
+            name
+        } else null
         when (type) {
             RecordType.ENTRY -> {
                 val source = key(R.id.source)
@@ -385,15 +407,15 @@ class EditorDialog : DialogFragment() {
                     Toast.makeText(requireContext(), R.string.choose_source, Toast.LENGTH_SHORT).show()
                     return
                 }
-                val row = Db.Transaction(rowId, key(R.id.category), if (source == PERSONAL) Funding.PERSONAL.name else Funding.LOAN.name,
+                val row = Db.Transaction(rowId, categoryId, if (source == PERSONAL) Funding.PERSONAL.name else Funding.LOAN.name,
                     source.takeUnless { it == PERSONAL }, whenDay, amount, field(R.id.note).text.toString().trim())
                 val receipts = pendingReceipts.toList()
                 val removed = removedReceiptIds.toList()
-                submit { saveEntry(row, editing, receipts, removed) }
+                submit { saveEntry(row, editing, receipts, removed, customCategory) }
             }
             RecordType.BUDGET -> {
-                val row = Db.Budget(rowId, whenDay / 100, key(R.id.category), amount)
-                submit { saveBudget(row, editing) }
+                val row = Db.Budget(rowId, whenDay / 100, categoryId, amount)
+                submit { saveBudget(row, editing, customCategory) }
             }
             else -> {
                 val name = field(R.id.name).text.toString().trim()
@@ -411,8 +433,24 @@ class EditorDialog : DialogFragment() {
     private fun field(id: Int) = form.findViewById<EditText>(id)
     private fun spinner(id: Int) = form.findViewById<Spinner>(id)
     private fun key(id: Int) = (spinner(id).selectedItem as? Choice)?.key.orEmpty()
-    private fun categories(ledger: Ledger, income: Boolean, selected: String?) =
-        bindOptions(spinner(R.id.category), ledger.categories.filter { it.income == income }.map { Choice(it.id, it.name) }, selected)
+    private fun categories(ledger: Ledger, income: Boolean, selected: String?) {
+        val category = spinner(R.id.category)
+        val field = form.findViewById<TextInputLayout>(R.id.customCategoryField)
+        val options = ledger.categories.filter { it.income == income }
+            .sortedBy { isOtherCategory(it.id) }
+            .map { Choice(it.id, it.name) }
+        bindOptions(category, options, selected)
+        fun updateField() {
+            val show = isOtherCategory(key(R.id.category))
+            field.show(show)
+            if (!show) field.error = null
+        }
+        updateField()
+        category.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = updateField()
+            override fun onItemSelected(parent: AdapterView<*>?, item: View?, pos: Int, rowId: Long) = updateField()
+        }
+    }
 
     private fun bindOptions(spinner: Spinner, options: List<Choice>, selected: String?) {
         spinner.adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, options)
@@ -425,7 +463,10 @@ class EditorDialog : DialogFragment() {
         outState.putString("amount", field(R.id.amount).text.toString())
         outState.putInt("day", day)
         if (type != RecordType.ENTRY) outState.putString("name", field(R.id.name).text.toString())
-        if (type == RecordType.BUDGET || type == RecordType.ENTRY) outState.putString("category", key(R.id.category))
+        if (type == RecordType.BUDGET || type == RecordType.ENTRY) {
+            outState.putString("category", key(R.id.category))
+            outState.putString("customCategory", field(R.id.customCategory).text.toString())
+        }
         if (type == RecordType.ENTRY) {
             outState.putInt("pendingCount", pendingReceipts.size)
             pendingReceipts.forEachIndexed { index, it ->

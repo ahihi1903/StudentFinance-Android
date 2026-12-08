@@ -4,6 +4,7 @@ import vn.studentfinance.data.local.FinanceDatabase
 import vn.studentfinance.data.local.FinanceDatabase as Db
 import vn.studentfinance.report.*
 import java.util.GregorianCalendar
+import java.util.UUID
 import java.util.concurrent.Callable
 
 data class Entry(val id: String, val income: Boolean, val amount: Long, val day: Int,
@@ -22,6 +23,8 @@ sealed interface LoadState {
 
 enum class RecordType { ENTRY, LOAN, DRAW, BUDGET }
 enum class Funding { PERSONAL, LOAN }
+
+internal fun isOtherCategory(id: String) = id == "expense-other" || id == "income-other"
 
 // Blocking methods. The ViewModel dispatches them onto its serial I/O executor.
 class FinanceRepository(private val db: FinanceDatabase) {
@@ -119,12 +122,13 @@ class FinanceRepository(private val db: FinanceDatabase) {
         row: Db.Transaction,
         edit: Boolean,
         newReceipts: List<Db.Receipt> = emptyList(),
-        removedReceiptIds: List<String> = emptyList()
+        removedReceiptIds: List<String> = emptyList(),
+        customCategory: String? = null
     ) = db.runInTransaction {
         require(row.id.isNotBlank()) { "Thiếu mã giao dịch." }
         positive(row.amount)
         validDay(row.day)
-        val category = requireNotNull(dao.category(row.categoryId)) { "Chọn danh mục hợp lệ." }
+        val category = resolveCategory(row.categoryId, customCategory)
         when (row.source) {
             Funding.PERSONAL.name -> require(row.disbursementId == null) { "Tiền cá nhân không gắn với đợt giải ngân." }
             Funding.LOAN.name -> {
@@ -135,7 +139,8 @@ class FinanceRepository(private val db: FinanceDatabase) {
             }
             else -> throw IllegalArgumentException("Chọn nguồn tiền cho giao dịch.")
         }
-        if (edit) changed(dao.update(row)) else dao.insert(row)
+        val entry = Db.Transaction(row.id, category.id, row.source, row.disbursementId, row.day, row.amount, row.note)
+        if (edit) changed(dao.update(entry)) else dao.insert(entry)
         removedReceiptIds.forEach { receiptId ->
             dao.deleteReceipt(receiptId)
         }
@@ -147,13 +152,27 @@ class FinanceRepository(private val db: FinanceDatabase) {
         }
     }
 
-    fun saveBudget(row: Db.Budget, edit: Boolean) = db.runInTransaction {
+    fun saveBudget(row: Db.Budget, edit: Boolean, customCategory: String? = null) = db.runInTransaction {
         require(row.id.isNotBlank()) { "Thiếu mã bản ghi." }
         positive(row.limitVnd)
         require(row.month / 100 in 1000..9999 && row.month % 100 in 1..12) { "Tháng không hợp lệ." }
-        require(dao.category(row.categoryId)?.income == false) { "Chọn danh mục chi cho ngân sách." }
-        require(!dao.hasBudget(row.month, row.categoryId, row.id)) { "Danh mục đã có ngân sách trong tháng này." }
-        if (edit) changed(dao.update(row)) else dao.insert(row)
+        val category = resolveCategory(row.categoryId, customCategory)
+        require(!category.income) { "Chọn danh mục chi cho ngân sách." }
+        require(!dao.hasBudget(row.month, category.id, row.id)) { "Danh mục đã có ngân sách trong tháng này." }
+        val budget = Db.Budget(row.id, row.month, category.id, row.limitVnd)
+        if (edit) changed(dao.update(budget)) else dao.insert(budget)
+    }
+
+    private fun resolveCategory(id: String, customName: String?): Db.Category {
+        val selected = requireNotNull(dao.category(id)) { "Chọn danh mục hợp lệ." }
+        if (!isOtherCategory(id)) return selected
+
+        val name = customName.orEmpty().trim()
+        require(name.isNotBlank() && !name.equals(selected.name, ignoreCase = true)) {
+            "Nhập tên cụ thể cho danh mục khác."
+        }
+        return dao.categories().firstOrNull { it.income == selected.income && it.name.equals(name, ignoreCase = true) }
+            ?: Db.Category(UUID.randomUUID().toString(), name, selected.income).also { dao.insert(it) }
     }
 
     fun delete(type: RecordType, id: String) = db.runInTransaction {

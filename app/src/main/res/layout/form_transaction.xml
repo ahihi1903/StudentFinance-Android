@@ -38,6 +38,7 @@
             android:layout_height="wrap_content"
             android:minHeight="@dimen/touch"
             android:contentDescription="@string/category" />
+        <include layout="@layout/input_custom_category" />
         <TextView
             style="@style/SF.Caption"
             android:text="@string/source" />

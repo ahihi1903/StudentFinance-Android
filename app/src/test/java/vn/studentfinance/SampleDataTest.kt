@@ -1,4 +1,4 @@
-package vn.studentfinance.demo
+package vn.studentfinance
 
 import androidx.room.Room
 import org.junit.Assert.*
@@ -9,6 +9,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.SQLiteMode
 import vn.studentfinance.data.local.FinanceDatabase
+import vn.studentfinance.data.local.SampleData
 import vn.studentfinance.data.repository.FinanceRepository
 import vn.studentfinance.data.repository.RecordType
 import vn.studentfinance.ui.monthlySummary
@@ -18,11 +19,11 @@ import java.util.GregorianCalendar
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
-class DemoDataTest {
+class SampleDataTest {
     @Test fun seedsFifteenEntriesAcrossYearsAndPreservesEdits() {
         fun open() = Room.databaseBuilder(RuntimeEnvironment.getApplication(), FinanceDatabase::class.java, "demo-check.db")
             .addCallback(FinanceDatabase.SEED)
-            .addCallback(DemoData(GregorianCalendar(2027, Calendar.JANUARY, 1)))
+            .addCallback(SampleData(GregorianCalendar(2027, Calendar.JANUARY, 1)))
             .allowMainThreadQueries().build()
         var db = open()
         try {

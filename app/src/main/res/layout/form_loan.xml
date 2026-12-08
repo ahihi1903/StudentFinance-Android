@@ -40,6 +40,7 @@
             android:minHeight="@dimen/touch"
             android:contentDescription="@string/category"
             android:visibility="gone" />
+        <include layout="@layout/input_custom_category" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/date"
             style="@style/SF.Button"

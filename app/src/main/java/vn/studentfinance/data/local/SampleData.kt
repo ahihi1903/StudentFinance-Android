@@ -1,19 +1,10 @@
-package vn.studentfinance.demo
+package vn.studentfinance.data.local
 
-import android.app.Application
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
-import vn.studentfinance.data.local.FinanceDatabase
 import java.util.Calendar
 
-class DemoApplication : Application() {
-    override fun onCreate() {
-        super.onCreate()
-        FinanceDatabase.open(this, DemoData())
-    }
-}
-
-class DemoData(private val today: Calendar = Calendar.getInstance()) : RoomDatabase.Callback() {
+internal class SampleData(private val today: Calendar = Calendar.getInstance()) : RoomDatabase.Callback() {
     override fun onCreate(db: SupportSQLiteDatabase) {
         fun monthOf(c: Calendar) = c.get(Calendar.YEAR) * 100 + c.get(Calendar.MONTH) + 1
         val month = monthOf(today)
@@ -25,7 +16,8 @@ class DemoData(private val today: Calendar = Calendar.getInstance()) : RoomDatab
         fun day(n: Int) = month * 100 + minOf(n, today.get(Calendar.DAY_OF_MONTH))
         fun insert(sql: String, vararg args: Any?) = db.execSQL(sql, args)
 
-        insert("INSERT INTO loans(id,name,limitVnd) VALUES (?,?,?)", "demo-study", "Vay học tập", 5_000_000)
+        insert("INSERT INTO loans(id,name,limitVnd) VALUES (?,?,?)", "demo-study", "Vay học tập (mẫu)", 5_000_000)
+        insert("INSERT INTO categories(id,name,income) VALUES (?,?,?)", "demo-tutoring", "Dạy kèm", 1)
         insert("INSERT INTO report_headers(loanId,author,lender,studentId,school,contractNo) VALUES (?,?,?,?,?,?)",
             "demo-study", "Nguyễn Minh Anh (mẫu)", "Quỹ hỗ trợ sinh viên (mẫu)",
             "SV2026001", "Đại học Công nghệ", "HDV-2026-01")
@@ -35,7 +27,7 @@ class DemoData(private val today: Calendar = Calendar.getInstance()) : RoomDatab
 
         fun entry(id: String, date: Int, category: String, amount: Long, note: String, draw: String? = null) {
             insert("INSERT INTO transactions(id,categoryId,source,disbursementId,day,amount,note) VALUES (?,?,?,?,?,?,?)",
-                id, category, if (draw == null) "PERSONAL" else "LOAN", draw, date, amount, note)
+                id, category, if (draw == null) "PERSONAL" else "LOAN", draw, date, amount, "Mẫu · $note")
         }
         entry("demo-fee", previousMonth * 100 + 9, "study", 300_000, "Lệ phí nhập học", "demo-first")
         entry("demo-income", day(1), "allowance", 1_500_000, "Gia đình gửi tiền sinh hoạt")
@@ -44,7 +36,7 @@ class DemoData(private val today: Calendar = Calendar.getInstance()) : RoomDatab
         entry("demo-lunch", day(5), "food", 45_000, "Ăn trưa tại căng tin")
         entry("demo-dinner", day(6), "food", 65_000, "Ăn tối sau buổi học nhóm")
         entry("demo-bus", day(7), "travel", 100_000, "Nạp thẻ xe buýt")
-        entry("demo-tutor", day(8), "income-other", 600_000, "Tiền dạy kèm cuối tuần")
+        entry("demo-tutor", day(8), "demo-tutoring", 600_000, "Tiền dạy kèm cuối tuần")
         entry("demo-dorm", day(9), "living", 350_000, "Phí ký túc xá")
         entry("demo-electricity", day(10), "living", 90_000, "Chia tiền điện phòng")
         entry("demo-wifi", day(11), "living", 50_000, "Góp tiền Internet")

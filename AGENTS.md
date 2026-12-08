@@ -23,7 +23,7 @@ Tạo nhánh tính năng mới từ `origin/main` vừa fetch. Nếu nhánh đã
 
 ## Kết thúc nhiệm vụ
 
-1. Đọc lại diff, chạy build/test liên quan. Với thay đổi dùng chung cho cả hai bản, chạy Gradle Wrapper với `:app:testDebugUnitTest :app:testDemoUnitTest :app:assembleDebug :app:assembleDemo`. Ghi lại test thực sự chạy, lỗi và các phần bị chặn.
+1. Đọc lại diff, chạy build/test liên quan. Chạy Gradle Wrapper với `:app:testDebugUnitTest :app:assembleDebug` cho thay đổi ứng dụng. Ghi lại test thực sự chạy, lỗi và các phần bị chặn.
 2. Kiểm tra `git diff --check`, `git status`, tên và nội dung các file sẽ commit. Không đưa khóa ký, token, mật khẩu, local.properties, kho dữ liệu cá nhân, cache, APK hoặc thư mục build vào Git.
 3. Stage bằng path cụ thể. Xem `git diff --cached` và chạy `git diff --cached --check`. Nếu index có sẵn thay đổi ngoài nhiệm vụ, giữ nguyên phần của người khác và tách commit của mình.
 4. Khi có thay đổi đã hoàn thành, tự commit với tiền tố `feat:`, `fix:`, `refactor:`, `test:`, `docs:` hoặc `chore:`. Fetch lại và kiểm tra remote có tiến lên trước khi push. Dùng push thông thường, thiết lập upstream khi push nhánh mới. Khi bị từ chối non-fast-forward, fetch và tích hợp an toàn; không force push, xóa lịch sử hoặc ghi đè code đồng đội.

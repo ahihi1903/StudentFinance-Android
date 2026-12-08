@@ -100,6 +100,39 @@ class FinanceRepositoryTest {
         invalid { repo.saveBudget(Db.Budget("income",month,"allowance",1),false) }
     }
 
+    @Test fun otherRequiresAConcreteCategoryForIncomeExpensesAndBudgets() {
+        val income = entry("i", source = "PERSONAL", draw = null, category = "income-other")
+        val expense = entry(source = "PERSONAL", draw = null, category = "expense-other")
+        val budget = Db.Budget("b", month, "expense-other", 100)
+
+        invalid { repo.saveEntry(income, false) }
+        invalid { repo.saveEntry(expense, false, customCategory = "   ") }
+        invalid { repo.saveBudget(budget, false, customCategory = " khác ") }
+        assertTrue(repo.read().entries.isEmpty())
+        assertTrue(repo.read().budgets.isEmpty())
+
+        repo.saveEntry(income, false, customCategory = "In ấn")
+        repo.saveEntry(expense, false, customCategory = "  In ấn  ")
+        repo.saveBudget(budget, false, customCategory = "IN ẤN")
+        invalid { repo.saveBudget(Db.Budget("duplicate", month, "expense-other", 100), false, "In ấn") }
+
+        val ledger = repo.read()
+        val expenseCategory = ledger.entries.single { !it.income }
+        assertEquals("In ấn", expenseCategory.category)
+        assertEquals(expenseCategory.categoryId, ledger.budgets.single().categoryId)
+        assertNotEquals(expenseCategory.categoryId, ledger.entries.single { it.income }.categoryId)
+        assertEquals(50.toBigInteger(), summary().budgets.single().spent)
+
+        repo.saveBudget(budget, true, "In ấn")
+        repo.saveEntry(entry(category = expenseCategory.categoryId, source = "PERSONAL", draw = null), true)
+        assertEquals(50.toBigInteger(), summary().budgets.single().spent)
+    }
+
+    @Test fun invalidEntryRollsBackNewCategory() {
+        invalid { repo.saveEntry(entry(category = "expense-other"), false, customCategory = "In ấn") }
+        assertFalse(repo.read().categories.any { it.name == "In ấn" })
+    }
+
     @Test fun rejectsInvalidMoneySourceDateAndOverdraftAtomically() {
         loan(); draw()
         listOf(entry(amount=-1),entry(amount=0),entry(source="",draw=null),entry(source="LOAN",draw=null),
