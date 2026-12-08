@@ -1,4 +1,8 @@
 <resources>
+    <string name="load_samples">Thêm bộ dữ liệu mẫu</string>
+    <string name="load_samples_confirm">Thêm khoản vay, giải ngân, giao dịch và ngân sách mẫu vào sổ hiện tại. Các giao dịch mẫu sẽ được tính vào Tổng quan và Ngân sách.</string>
+    <string name="custom_category">Tên danh mục khác</string>
+    <string name="custom_category_required">Nhập tên cụ thể cho danh mục khác.</string>
     <string
         name="app_name">StudentFinance</string>
     <string
@@ -45,6 +49,9 @@
         name="empty_chart">Chưa có khoản chi trong tháng</string>
     <string
         name="empty_ledger">Chưa có giao dịch</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_income">Thu nhập</string>
+    <string name="filter_expense">Chi tiêu</string>
     <string
         name="empty_loans">Chưa có khoản vay</string>
     <string
@@ -163,6 +170,15 @@
     <string name="net_month">Chênh lệch tháng</string>
     <string name="choose_receipt">Chọn chứng từ (ảnh hoặc PDF)</string>
     <string name="receipt_error">Không đọc được thông tin chứng từ.</string>
+    <string name="receipts_section">Chứng từ hóa đơn</string>
+    <string name="no_receipt">Chưa đính kèm chứng từ</string>
+    <string name="choose_receipt_short">Chọn ảnh / PDF</string>
+    <string name="capture_receipt">Chụp ảnh</string>
+    <string name="view_receipt">Xem</string>
+    <string name="close">Đóng</string>
+    <string name="receipt_open_error">Không thể mở tệp chứng từ này.</string>
+    <string name="receipt_expired_error">Tệp cũ đã hết quyền truy cập. Hãy xóa và đính kèm lại.</string>
+    <string name="camera_unavailable">Thiết bị không hỗ trợ mở máy ảnh.</string>
     <string name="report_author">Họ tên người lập</string>
     <string name="report_lender">Đơn vị cho vay</string>
     <string name="export_pdf">Xuất PDF</string>
@@ -171,4 +187,11 @@
     <string name="report_empty">Không có phát sinh trong tháng.</string>
     <string name="export_saved">Đã lưu báo cáo.</string>
     <string name="export_failed">Không thể lưu báo cáo. Vui lòng thử lại.</string>
+    <string name="report_student_id">Mã số sinh viên (MSSV)</string>
+    <string name="report_school">Trường / Khoa</string>
+    <string name="report_contract_no">Số hợp đồng / Khế ước vay</string>
+    <string name="share_pdf">Chia sẻ PDF</string>
+    <string name="share_chooser">Chia sẻ báo cáo giải trình</string>
+    <string name="missing_receipts_warning">Còn %1$d khoản chi vốn vay trong tháng chưa đính kèm chứng từ.</string>
+    <string name="all_receipts_complete">Tất cả khoản chi vốn vay trong tháng đều đã có chứng từ.</string>
 </resources>

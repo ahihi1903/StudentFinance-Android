@@ -7,22 +7,20 @@ import androidx.room.*;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
-@Database(entities = {FinanceDatabase.Loan.class, FinanceDatabase.Disbursement.class, FinanceDatabase.Category.class, FinanceDatabase.Transaction.class, FinanceDatabase.Budget.class, FinanceDatabase.Receipt.class, FinanceDatabase.ReportHeader.class}, version = 2, exportSchema = true)
+@Database(entities = {FinanceDatabase.Loan.class, FinanceDatabase.Disbursement.class, FinanceDatabase.Category.class, FinanceDatabase.Transaction.class, FinanceDatabase.Budget.class, FinanceDatabase.Receipt.class, FinanceDatabase.ReportHeader.class}, version = 3, exportSchema = true)
 public abstract class FinanceDatabase extends RoomDatabase {
     public abstract FinanceDao dao();
     private static volatile FinanceDatabase instance;
 
     public static FinanceDatabase open(Context context) {
-        return open(context, null);
-    }
-
-    public static FinanceDatabase open(Context context, @Nullable Callback initialData) {
         synchronized (FinanceDatabase.class) {
             if (instance == null) {
-                Builder<FinanceDatabase> builder = Room.databaseBuilder(context.getApplicationContext(),
-                        FinanceDatabase.class, "student-finance.db").addMigrations(MIGRATION_1_2).addCallback(SEED);
-                if (initialData != null) builder.addCallback(initialData);
-                instance = builder.build();
+                instance = Room.databaseBuilder(context.getApplicationContext(),
+                        FinanceDatabase.class, "student-finance.db")
+                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                        .addCallback(SEED)
+                        .addCallback(new SampleData())
+                        .build();
             }
             return instance;
         }
@@ -35,16 +33,37 @@ public abstract class FinanceDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE report_headers ADD COLUMN studentId TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE report_headers ADD COLUMN school TEXT NOT NULL DEFAULT ''");
+            db.execSQL("ALTER TABLE report_headers ADD COLUMN contractNo TEXT NOT NULL DEFAULT ''");
+        }
+    };
+
     @Entity(tableName = "report_headers", foreignKeys = @ForeignKey(entity = Loan.class, parentColumns = "id",
             childColumns = "loanId", onDelete = ForeignKey.CASCADE))
     public static class ReportHeader {
         @NonNull @PrimaryKey public final String loanId;
         @NonNull public final String author;
         @NonNull public final String lender;
+        @NonNull @ColumnInfo(defaultValue = "") public final String studentId;
+        @NonNull @ColumnInfo(defaultValue = "") public final String school;
+        @NonNull @ColumnInfo(defaultValue = "") public final String contractNo;
+
+        @Ignore
         public ReportHeader(@NonNull String loanId, @NonNull String author, @NonNull String lender) {
+            this(loanId, author, lender, "", "", "");
+        }
+
+        public ReportHeader(@NonNull String loanId, @NonNull String author, @NonNull String lender,
+                            @NonNull String studentId, @NonNull String school, @NonNull String contractNo) {
             this.loanId = loanId;
             this.author = author;
             this.lender = lender;
+            this.studentId = studentId;
+            this.school = school;
+            this.contractNo = contractNo;
         }
     }
 

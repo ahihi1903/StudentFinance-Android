@@ -38,6 +38,7 @@
             android:layout_height="wrap_content"
             android:minHeight="@dimen/touch"
             android:contentDescription="@string/category" />
+        <include layout="@layout/input_custom_category" />
         <TextView
             style="@style/SF.Caption"
             android:text="@string/source" />
@@ -65,10 +66,39 @@
                 android:layout_height="wrap_content"
                 android:inputType="textCapSentences|textMultiLine" />
         </com.google.android.material.textfield.TextInputLayout>
-        <TextView android:id="@+id/receiptNames" style="@style/SF.Caption" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/chooseReceipt"
-            style="@style/SF.Button"
-            android:text="@string/choose_receipt" />
+        <TextView
+            style="@style/SF.Caption"
+            android:layout_marginTop="@dimen/gap"
+            android:text="@string/receipts_section" />
+        <TextView
+            android:id="@+id/receiptEmpty"
+            style="@style/SF.Caption"
+            android:text="@string/no_receipt" />
+        <LinearLayout
+            android:id="@+id/receiptList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="@dimen/small">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chooseReceipt"
+                style="@style/SF.Button"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/small"
+                android:text="@string/choose_receipt_short" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/captureReceipt"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="@dimen/touch"
+                android:text="@string/capture_receipt" />
+        </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>
