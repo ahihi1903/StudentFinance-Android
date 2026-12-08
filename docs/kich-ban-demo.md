@@ -1,6 +1,6 @@
 # Kịch bản bảo vệ · 4 phút
 
-**Chuẩn bị trước buổi trình bày.** Mở StudentFinance trên thiết bị thử có sổ mới. Tháng M là tháng ứng dụng tạo sổ lần đầu. Sổ mẫu có 15 giao dịch (14 trong M và 1 ở tháng trước), một khoản vay, hai đợt giải ngân, ba ngân sách, thông tin người lập và chứng từ minh họa.
+**Chuẩn bị trước buổi trình bày.** Mở StudentFinance trên thiết bị thử có sổ mới. Với sổ đã có, chọn **Tổng quan → Thêm bộ dữ liệu mẫu**. Tháng M là tháng bộ mẫu được tạo. Sổ mẫu có 15 giao dịch (14 trong M và 1 ở tháng trước), một khoản vay, hai đợt giải ngân, thông tin người lập, chứng từ minh họa và tối đa ba ngân sách, tùy hạn mức đã có.
 
 | Thời gian | Thao tác trình chiếu | Điểm đối chiếu |
 |---|---|---|

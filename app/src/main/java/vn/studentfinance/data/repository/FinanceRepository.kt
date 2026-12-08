@@ -2,7 +2,9 @@ package vn.studentfinance.data.repository
 
 import vn.studentfinance.data.local.FinanceDatabase
 import vn.studentfinance.data.local.FinanceDatabase as Db
+import vn.studentfinance.data.local.SampleData
 import vn.studentfinance.report.*
+import java.util.Calendar
 import java.util.GregorianCalendar
 import java.util.UUID
 import java.util.concurrent.Callable
@@ -14,7 +16,7 @@ data class Loan(val id: String, val name: String, val limit: Long)
 data class Draw(val id: String, val loanId: String, val name: String, val day: Int, val amount: Long)
 data class Budget(val id: String, val month: Int, val category: String, val categoryId: String, val limit: Long)
 data class Ledger(val entries: List<Entry>, val loans: List<Loan>, val draws: List<Draw>,
-                  val budgets: List<Budget>, val categories: List<Db.Category>)
+                  val budgets: List<Budget>, val categories: List<Db.Category>, val hasSamples: Boolean = false)
 sealed interface LoadState {
     data object Loading : LoadState
     data object Failure : LoadState
@@ -86,8 +88,13 @@ class FinanceRepository(private val db: FinanceDatabase) {
         }, dao.loans().map { Loan(it.id, it.name, it.limitVnd) },
             dao.disbursements().map { Draw(it.id, it.loanId, it.name, it.day, it.amount) },
             dao.budgets().map { Budget(it.id, it.month, byId.getValue(it.categoryId).name, it.categoryId, it.limitVnd) },
-            categories)
+            categories, SampleData.isLoaded(db.openHelper.writableDatabase))
     })
+
+    fun loadSamples(today: Calendar = Calendar.getInstance()) = db.runInTransaction {
+        val sqlite = db.openHelper.writableDatabase
+        if (!SampleData.isLoaded(sqlite)) SampleData(today).insert(sqlite)
+    }
 
     private fun positive(amount: Long) = require(amount > 0) { "Số tiền phải lớn hơn 0 đồng." }
     private fun validDay(day: Int) {

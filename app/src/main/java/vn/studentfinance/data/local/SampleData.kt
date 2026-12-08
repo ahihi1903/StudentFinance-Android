@@ -5,7 +5,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import java.util.Calendar
 
 internal class SampleData(private val today: Calendar = Calendar.getInstance()) : RoomDatabase.Callback() {
-    override fun onCreate(db: SupportSQLiteDatabase) {
+    override fun onCreate(db: SupportSQLiteDatabase) = insert(db)
+
+    fun insert(db: SupportSQLiteDatabase) {
         fun monthOf(c: Calendar) = c.get(Calendar.YEAR) * 100 + c.get(Calendar.MONTH) + 1
         val month = monthOf(today)
         val previous = (today.clone() as Calendar).apply {
@@ -17,7 +19,11 @@ internal class SampleData(private val today: Calendar = Calendar.getInstance()) 
         fun insert(sql: String, vararg args: Any?) = db.execSQL(sql, args)
 
         insert("INSERT INTO loans(id,name,limitVnd) VALUES (?,?,?)", "demo-study", "Vay học tập (mẫu)", 5_000_000)
-        insert("INSERT INTO categories(id,name,income) VALUES (?,?,?)", "demo-tutoring", "Dạy kèm", 1)
+        insert("INSERT OR IGNORE INTO categories(id,name,income) VALUES (?,?,?)", "demo-tutoring", "Dạy kèm", 1)
+        val tutoringCategory = db.query("SELECT id FROM categories WHERE income=1 AND name='Dạy kèm'").use {
+            check(it.moveToFirst())
+            it.getString(0)
+        }
         insert("INSERT INTO report_headers(loanId,author,lender,studentId,school,contractNo) VALUES (?,?,?,?,?,?)",
             "demo-study", "Nguyễn Minh Anh (mẫu)", "Quỹ hỗ trợ sinh viên (mẫu)",
             "SV2026001", "Đại học Công nghệ", "HDV-2026-01")
@@ -36,7 +42,7 @@ internal class SampleData(private val today: Calendar = Calendar.getInstance()) 
         entry("demo-lunch", day(5), "food", 45_000, "Ăn trưa tại căng tin")
         entry("demo-dinner", day(6), "food", 65_000, "Ăn tối sau buổi học nhóm")
         entry("demo-bus", day(7), "travel", 100_000, "Nạp thẻ xe buýt")
-        entry("demo-tutor", day(8), "demo-tutoring", 600_000, "Tiền dạy kèm cuối tuần")
+        entry("demo-tutor", day(8), tutoringCategory, 600_000, "Tiền dạy kèm cuối tuần")
         entry("demo-dorm", day(9), "living", 350_000, "Phí ký túc xá")
         entry("demo-electricity", day(10), "living", 90_000, "Chia tiền điện phòng")
         entry("demo-wifi", day(11), "living", 50_000, "Góp tiền Internet")
@@ -46,9 +52,18 @@ internal class SampleData(private val today: Calendar = Calendar.getInstance()) 
         entry("demo-lab", day(15), "study", 150_000, "Vật tư thực hành", "demo-first")
         insert("INSERT INTO receipts(id,transactionId,uri,displayName,mimeType) VALUES (?,?,?,?,?)",
             "demo-receipt", "demo-books", "file:///android_asset/phieu-giao-trinh.svg", "Phiếu mua giáo trình.svg", "image/svg+xml")
-        val budgetSql = "INSERT INTO budgets(id,month,categoryId,limitVnd) VALUES (?,?,?,?)"
+        val budgetSql = "INSERT OR IGNORE INTO budgets(id,month,categoryId,limitVnd) VALUES (?,?,?,?)"
         insert(budgetSql, "demo-budget-study", month, "study", 300_000)
         insert(budgetSql, "demo-budget-food", month, "food", 100_000)
         insert(budgetSql, "demo-budget-travel", month, "travel", 150_000)
+    }
+
+    companion object {
+        fun isLoaded(db: SupportSQLiteDatabase): Boolean = db.query(
+            "SELECT EXISTS(SELECT 1 FROM loans WHERE id='demo-study') OR " +
+                "EXISTS(SELECT 1 FROM categories WHERE id='demo-tutoring') OR " +
+                "EXISTS(SELECT 1 FROM transactions WHERE id GLOB 'demo-*') OR " +
+                "EXISTS(SELECT 1 FROM budgets WHERE id GLOB 'demo-budget-*')"
+        ).use { it.moveToFirst() && it.getInt(0) != 0 }
     }
 }

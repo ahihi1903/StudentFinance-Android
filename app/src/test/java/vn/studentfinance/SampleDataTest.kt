@@ -43,4 +43,41 @@ class SampleDataTest {
         db = open()
         try { assertEquals(14, FinanceRepository(db).read().entries.size) } finally { db.close() }
     }
+
+    @Test fun existingLedgerCanLoadLinkedSamplesWithoutReplacingRecordsOrDuplicatingThem() {
+        val today = GregorianCalendar(2026, Calendar.DECEMBER, 9)
+        val context = RuntimeEnvironment.getApplication()
+        val db = Room.inMemoryDatabaseBuilder(context, FinanceDatabase::class.java)
+            .addCallback(FinanceDatabase.SEED).allowMainThreadQueries().build()
+        try {
+            val repo = FinanceRepository(db)
+            db.dao().insert(FinanceDatabase.Category("existing-tutoring", "Dạy kèm", true))
+            repo.saveEntry(FinanceDatabase.Transaction("existing", "food", "PERSONAL", null, 20261209,
+                25_000, "Ăn trưa"), false)
+            repo.saveBudget(FinanceDatabase.Budget("existing-budget", 202612, "food", 250_000), false)
+            assertFalse(repo.read().hasSamples)
+
+            repo.loadSamples(today)
+            repo.loadSamples(today)
+            val ledger = repo.read()
+            assertTrue(ledger.hasSamples)
+            assertEquals(16, ledger.entries.size)
+            assertEquals("Ăn trưa", ledger.entries.single { it.id == "existing" }.note)
+            assertEquals("existing-tutoring", ledger.entries.single { it.id == "demo-tutor" }.categoryId)
+            assertEquals(250_000L, ledger.budgets.single { it.categoryId == "food" }.limit)
+            assertEquals("Vay học tập (mẫu)", ledger.loans.single().name)
+            assertEquals(2, ledger.draws.size)
+
+            val dashboard = monthlySummary(ledger, 202612)
+            assertEquals(2_095_000.toBigInteger(), dashboard.capital)
+            assertEquals(1_145_000.toBigInteger(), dashboard.spent)
+            assertEquals(160_000.toBigInteger(), dashboard.budgets.single { it.category == "Ăn uống" }.spent)
+            val report = repo.report("demo-study", 202612)
+            assertEquals(listOf(1_700_000L, 700_000L, 305_000L, 2_095_000L), report.totals.map { it.second.toLong() })
+            assertEquals("Nguyễn Minh Anh (mẫu)", report.author)
+            assertEquals(1, ledger.entries.single { it.id == "demo-books" }.receipts.size)
+        } finally {
+            db.close()
+        }
+    }
 }

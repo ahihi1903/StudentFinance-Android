@@ -11,6 +11,11 @@
         android:padding="@dimen/page_pad">
         <include
             layout="@layout/view_month" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/loadSamples"
+            style="@style/SF.Button"
+            android:text="@string/load_samples"
+            android:visibility="gone" />
         <com.google.android.material.card.MaterialCardView
             style="@style/SF.Card"
             app:cardBackgroundColor="@color/teal">

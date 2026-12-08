@@ -4,7 +4,7 @@
 
 ## Dữ liệu mẫu trong StudentFinance
 
-StudentFinance tạo sẵn 15 giao dịch mẫu, một khoản vay, hai đợt giải ngân và ba ngân sách khi tạo cơ sở dữ liệu lần đầu. Chọn tháng khởi tạo để xem 14 giao dịch, thu cá nhân 2.100.000 đ, tổng chi 1.120.000 đ và vốn vay cuối kỳ 2.095.000 đ. Một giao dịch ở tháng trước minh họa số dư đầu kỳ. Các giao dịch có ghi chú mở đầu bằng «Mẫu» và có thể sửa hoặc xóa như giao dịch thường. Khi cập nhật ứng dụng, sổ đã có được giữ nguyên.
+StudentFinance tạo sẵn 15 giao dịch mẫu, một khoản vay, hai đợt giải ngân và ba ngân sách khi tạo cơ sở dữ liệu lần đầu. Với sổ đã có, chọn **Tổng quan → Thêm bộ dữ liệu mẫu**. Chọn tháng nạp dữ liệu để xem 14 giao dịch, thu cá nhân 2.100.000 đ, tổng chi 1.120.000 đ và vốn vay cuối kỳ 2.095.000 đ từ bộ mẫu. Một giao dịch ở tháng trước minh họa số dư đầu kỳ. Các giao dịch có ghi chú mở đầu bằng «Mẫu» và có thể sửa hoặc xóa như giao dịch thường. Ngân sách đã đặt cho cùng danh mục và tháng được giữ lại. [Đối chiếu trên 5 màn hình](docs/huong-dan-su-dung.md).
 
 Trong form giao dịch hoặc ngân sách, chọn **Khác** rồi nhập tên cụ thể, ví dụ **In ấn**. Danh mục đã lưu xuất hiện trong những lần chọn tiếp theo. Dùng cùng danh mục cho khoản chi và ngân sách để theo dõi số tiền đã chi.
 
