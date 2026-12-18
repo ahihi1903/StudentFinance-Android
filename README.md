@@ -2,9 +2,11 @@
 
 Ứng dụng Android offline bằng tiếng Việt cho sinh viên quản lý thu chi, ngân sách và việc sử dụng vốn vay. Năm tab Material XML dùng chung dữ liệu Room nội bộ. Màn Giải trình xuất PDF và CSV theo khoản vay và tháng qua bộ chọn tệp Android. Có thể thêm, sửa, xóa khoản vay, đợt giải ngân, giao dịch và ngân sách theo tháng.
 
-## Bản demo 0.2
+## Dữ liệu mẫu trong StudentFinance
 
-Cài [StudentFinance Demo](app/build/outputs/apk/demo/app-demo.apk) để mở sổ ví dụ riêng gồm 15 giao dịch. Chọn tháng mở app lần đầu để xem 14 giao dịch, thu cá nhân 2.100.000 đ, tổng chi 1.120.000 đ và vốn vay cuối kỳ 2.095.000 đ. Một giao dịch ở tháng trước minh họa chuyển số dư đầu kỳ. Để tự build, chạy `.\gradlew.bat :app:assembleDemo`.
+StudentFinance tạo sẵn 15 giao dịch mẫu, một khoản vay, hai đợt giải ngân và ba ngân sách khi tạo cơ sở dữ liệu lần đầu. Với sổ đã có, chọn **Tổng quan → Thêm bộ dữ liệu mẫu**. Chọn tháng nạp dữ liệu để xem 14 giao dịch, thu cá nhân 2.100.000 đ, tổng chi 1.120.000 đ và vốn vay cuối kỳ 2.095.000 đ từ bộ mẫu. Một giao dịch ở tháng trước minh họa số dư đầu kỳ. Các giao dịch có ghi chú mở đầu bằng «Mẫu» và có thể sửa hoặc xóa như giao dịch thường. Ngân sách đã đặt cho cùng danh mục và tháng được giữ lại. [Đối chiếu trên 5 màn hình](docs/huong-dan-su-dung.md).
+
+Trong form giao dịch hoặc ngân sách, chọn **Khác** rồi nhập tên cụ thể, ví dụ **In ấn**. Danh mục đã lưu xuất hiện trong những lần chọn tiếp theo. Dùng cùng danh mục cho khoản chi và ngân sách để theo dõi số tiền đã chi.
 
 ## Mở và build
 

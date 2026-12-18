@@ -14,13 +14,6 @@ android {
         versionCode = 2
         versionName = "0.2"
     }
-    buildTypes {
-        create("demo") {
-            initWith(getByName("debug"))
-            applicationIdSuffix = ".demo"
-            matchingFallbacks += "debug"
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -33,10 +26,6 @@ val testJdk = extensions.getByType<JavaToolchainService>().launcherFor {
     languageVersion.set(JavaLanguageVersion.of(21))
 }
 tasks.withType<Test>().configureEach { javaLauncher.set(testJdk) }
-
-androidComponents.beforeVariants(androidComponents.selector().withBuildType("demo")) { variant ->
-    variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
-}
 
 dependencies {
     annotationProcessor("androidx.room:room-compiler:2.6.1")

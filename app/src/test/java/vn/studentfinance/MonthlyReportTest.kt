@@ -123,12 +123,85 @@ class MonthlyReportTest {
             old.execSQL("INSERT INTO disbursements VALUES ('d','legacy','Đợt cũ',20261001,300)")
             old.version = 1
         }
-        val upgraded = Room.databaseBuilder(context,Db::class.java,name).addMigrations(Db.MIGRATION_1_2).allowMainThreadQueries().build()
+        val upgraded = Room.databaseBuilder(context,Db::class.java,name)
+            .addMigrations(Db.MIGRATION_1_2, Db.MIGRATION_2_3).allowMainThreadQueries().build()
         try {
             val migrated = FinanceRepository(upgraded)
             assertEquals(300.toBigInteger(),migrated.report("legacy",202611).figures.opening)
-            migrated.saveReportHeader("legacy","An","Quỹ")
-            assertEquals("Quỹ",migrated.report("legacy",202611).lender)
+            migrated.saveReportHeader("legacy","An","Quỹ","SV01","ĐH Bách Khoa","HD-01")
+            val updated = migrated.report("legacy",202611)
+            assertEquals("Quỹ",updated.lender)
+            assertEquals("SV01",updated.studentId)
+            assertEquals("ĐH Bách Khoa",updated.school)
+            assertEquals("HD-01",updated.contractNo)
         } finally { upgraded.close() }
+    }
+
+    @Test fun R13_migrateV2ToV3PreservesHeaderAndDefaults() {
+        val name = "report-migration-v2-v3.db"
+        val schema = JSONObject(File("schemas/vn.studentfinance.data.local.FinanceDatabase/2.json").readText())
+            .getJSONObject("database")
+        context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null).use { old ->
+            val entities = schema.getJSONArray("entities")
+            for (i in 0 until entities.length()) {
+                val entity = entities.getJSONObject(i)
+                fun sql(s: String) = old.execSQL(s.replace("$" + "{TABLE_NAME}", entity.getString("tableName")))
+                sql(entity.getString("createSql"))
+                val indices = entity.getJSONArray("indices")
+                for (j in 0 until indices.length()) sql(indices.getJSONObject(j).getString("createSql"))
+            }
+            old.execSQL("INSERT INTO loans VALUES ('l2','Vay v2',1000)")
+            old.execSQL("INSERT INTO report_headers VALUES ('l2','Minh','NHCSXH')")
+            old.version = 2
+        }
+        val upgraded = Room.databaseBuilder(context, Db::class.java, name)
+            .addMigrations(Db.MIGRATION_1_2, Db.MIGRATION_2_3).allowMainThreadQueries().build()
+        try {
+            val migrated = FinanceRepository(upgraded).report("l2", 202611)
+            assertEquals("Minh", migrated.author)
+            assertEquals("NHCSXH", migrated.lender)
+            assertEquals("", migrated.studentId)
+            assertEquals("", migrated.school)
+            assertEquals("", migrated.contractNo)
+        } finally { upgraded.close() }
+    }
+
+    @Test fun R14_profileFieldsAuditAndImageLoaderInReport() {
+        repo.saveReportHeader("a", "Nguyễn Ánh", "NHCSXH", "SV202601", "ĐH Công Nghệ", "HDV-99")
+        val r = report()
+        assertEquals("SV202601", r.studentId)
+        assertEquals("ĐH Công Nghệ", r.school)
+        assertEquals("HDV-99", r.contractNo)
+        assertEquals(1, r.missingReceiptCount) // "last" has no receipt; "first" has 2 receipts
+        assertEquals(listOf("Học tập" to 200000.toBigInteger()), r.categoryTotals)
+        assertEquals("CT-01", r.receiptCodes["r1"])
+        assertEquals("CT-02", r.receiptCodes["r2"])
+        val csvOut = ByteArrayOutputStream()
+        ReportWriter.write(r, ReportFormat.CSV, csvOut)
+        val csv = csvOut.toString("UTF-8")
+        assertTrue(csv.contains("\"SV202601\""))
+        assertTrue(csv.contains("\"ĐH Công Nghệ\""))
+        assertTrue(csv.contains("\"HDV-99\""))
+    }
+
+    @Test fun R15_decodesSavedLocalImageReceipt() {
+        val dir = vn.studentfinance.data.repository.ReceiptStorage.receiptsDir(context)
+        val file = File(dir, "test-receipt.png")
+        val bmp = android.graphics.Bitmap.createBitmap(120, 80, android.graphics.Bitmap.Config.ARGB_8888)
+        try {
+            file.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        } finally {
+            bmp.recycle()
+        }
+        val uri = android.net.Uri.fromFile(file).toString()
+        val decoded = vn.studentfinance.data.repository.ReceiptStorage.decodeBitmap(context, uri, 1280)
+        try {
+            assertNotNull(decoded)
+            assertEquals(120, decoded!!.width)
+            assertEquals(80, decoded.height)
+        } finally {
+            decoded?.recycle()
+            file.delete()
+        }
     }
 }

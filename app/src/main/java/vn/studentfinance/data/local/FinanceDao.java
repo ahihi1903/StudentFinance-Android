@@ -62,5 +62,8 @@ public interface FinanceDao {
 
     @Query("SELECT * FROM receipts ORDER BY id")
     List<Receipt> receipts();
+    @Query("SELECT * FROM receipts WHERE transactionId = :transactionId ORDER BY id")
+    List<Receipt> receiptsFor(String transactionId);
     @Insert void insert(Receipt value);
+    @Query("DELETE FROM receipts WHERE id = :id") int deleteReceipt(String id);
 }

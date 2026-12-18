@@ -83,8 +83,15 @@ class FinanceViewModel(app: Application) : AndroidViewModel(app) {
         repository.report(loan, month)
     }
 
-    suspend fun saveReportHeader(loan: String, author: String, lender: String) = withContext(Dispatchers.IO) {
-        repository.saveReportHeader(loan, author, lender)
+    suspend fun saveReportHeader(
+        loan: String,
+        author: String,
+        lender: String,
+        studentId: String = "",
+        school: String = "",
+        contractNo: String = ""
+    ) = withContext(Dispatchers.IO) {
+        repository.saveReportHeader(loan, author, lender, studentId, school, contractNo)
     }
 
     fun project(ledger: Ledger) = monthlySummary(ledger, month)
